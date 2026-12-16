@@ -14,86 +14,11 @@
  * limitations under the License.
  */
 
-import { ChangeEvent, useState } from 'react';
+import { useState } from 'react';
 
-import Drawer from '@material-ui/core/Drawer';
-import Grid from '@material-ui/core/Grid';
-import IconButton from '@material-ui/core/IconButton';
-import Typography from '@material-ui/core/Typography';
-import Button from '@material-ui/core/Button';
-import {
-  createStyles,
-  makeStyles,
-  Theme,
-  withStyles,
-} from '@material-ui/core/styles';
-import CloseIcon from '@material-ui/icons/Close';
+import { Button, Dialog, DialogBody, DialogHeader, Text } from '@backstage/ui';
 import { Span, Process } from '@backstage-community/plugin-jaeger-common';
 import { SpansTable } from './SpansTable';
-
-const useDrawerContentStyles = makeStyles((_theme: Theme) =>
-  createStyles({
-    header: {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-    },
-    content: {
-      height: '80%',
-    },
-    icon: {
-      fontSize: 20,
-    },
-  }),
-);
-
-type TraceDrawerContentProps = {
-  trace: Trace;
-  close: () => void;
-};
-
-const TraceDrawerContent = ({ trace, close }: TraceDrawerContentProps) => {
-  const classes = useDrawerContentStyles();
-
-  return (
-    <>
-      <div className={classes.header}>
-        <Grid container justifyContent="flex-start" alignItems="flex-start">
-          <Grid item xs={11}>
-            <Typography variant="h5">Trace Details</Typography>
-          </Grid>
-          <Grid item xs={1}>
-            <IconButton
-              key="dismiss"
-              title="Close the drawer"
-              onClick={() => close()}
-              color="inherit"
-            >
-              <CloseIcon className={classes.icon} />
-            </IconButton>
-          </Grid>
-          <Grid item xs={12}>
-            Trace Id: {trace.traceID} <br />
-            Span Count: {trace.spans.length}
-          </Grid>
-          <Grid item xs={12}>
-            <SpansTable spans={trace.spans} processes={trace.processes} />
-          </Grid>
-        </Grid>
-      </div>
-    </>
-  );
-};
-
-const useDrawerStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    paper: {
-      width: '50%',
-      justifyContent: 'space-between',
-      padding: theme.spacing(2.5),
-    },
-  }),
-);
 
 type Trace = {
   traceID: string;
@@ -101,45 +26,36 @@ type Trace = {
   processes: Record<string, Process>;
 };
 
-const DrawerButton = withStyles({
-  root: {
-    padding: '6px 5px',
-  },
-  label: {
-    textTransform: 'none',
-  },
-})(Button);
 type TraceDrawerProps = {
   open: boolean;
   trace: Trace;
 };
-export const TraceDrawer = ({ open, trace }: TraceDrawerProps) => {
-  const classes = useDrawerStyles();
-  const [isOpen, setIsOpen] = useState<boolean>(open ?? false);
 
-  const toggleDrawer = (e: ChangeEvent<{}>, newValue: boolean) => {
-    e.stopPropagation();
-    setIsOpen(newValue);
-  };
+export const TraceDrawer = ({ open, trace }: TraceDrawerProps) => {
+  const [isOpen, setIsOpen] = useState<boolean>(open ?? false);
 
   return (
     <>
-      <DrawerButton onClick={() => setIsOpen(true)}>
+      <Button variant="tertiary" onPress={() => setIsOpen(true)}>
         {trace.traceID}
-      </DrawerButton>
-      <Drawer
-        classes={{
-          paper: classes.paper,
-        }}
-        anchor="right"
-        open={isOpen}
-        onClose={(e: any) => toggleDrawer(e, false)}
-        onClick={event => event.stopPropagation()}
+      </Button>
+      <Dialog
+        isOpen={isOpen}
+        isDismissable
+        onOpenChange={setIsOpen}
+        width="80vw"
       >
-        {isOpen && (
-          <TraceDrawerContent trace={trace} close={() => setIsOpen(false)} />
-        )}
-      </Drawer>
+        <DialogHeader>Trace Details</DialogHeader>
+        <DialogBody>
+          <Text as="p" variant="body-medium">
+            Trace Id: {trace.traceID}
+          </Text>
+          <Text as="p" variant="body-medium">
+            Span Count: {trace.spans.length}
+          </Text>
+          <SpansTable spans={trace.spans} processes={trace.processes} />
+        </DialogBody>
+      </Dialog>
     </>
   );
 };

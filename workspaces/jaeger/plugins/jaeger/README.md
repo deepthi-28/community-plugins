@@ -23,6 +23,8 @@ This plugin needs to be added to an existing backstage instance.
 yarn add --cwd packages/app @backstage-community/plugin-jaeger
 ```
 
+This plugin uses [Backstage UI](https://ui.backstage.io). Make sure your app loads the Backstage UI stylesheet, see the [installation documentation](https://ui.backstage.io/get-started/installation).
+
 Configure the plugin in `app-config.yaml`. The proxy endpoint for Jaeger API
 
 ```yaml

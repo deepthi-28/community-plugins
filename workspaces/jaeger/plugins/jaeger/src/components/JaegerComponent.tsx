@@ -14,16 +14,11 @@
  * limitations under the License.
  */
 
-import { Grid } from '@material-ui/core';
 import { Box } from '@backstage/ui';
 import { JaegerFetchComponent } from './JaegerFetchComponent';
 
 export const JaegerComponent = () => (
   <Box p="6">
-    <Grid container spacing={3} direction="column">
-      <Grid item>
-        <JaegerFetchComponent />
-      </Grid>
-    </Grid>
+    <JaegerFetchComponent />
   </Box>
 );
